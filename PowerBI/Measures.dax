@@ -1,0 +1,22 @@
+DEFINE
+    MEASURE 'Book'[Drawn NZD] = VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[drawn]), 'Book'[month] = vSnapshot)
+    MEASURE 'Book'[Overdue NZD] = VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[late]), 'Book'[month] = vSnapshot)
+    MEASURE 'Book'[Severe NZD] = VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[severe]), 'Book'[month] = vSnapshot)
+    MEASURE 'Book'[30+ share] = DIVIDE([Overdue NZD], [Drawn NZD])
+    MEASURE 'Book'[90+ share] = DIVIDE([Severe NZD], [Drawn NZD])
+    MEASURE 'Book'[No baseline] = VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[unknowns]), 'Book'[month] = vSnapshot)
+    MEASURE 'Book'[Net entries] = IF([No baseline] = 0, [New entries] - [Exits])
+    MEASURE 'Book'[New entries] = VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[entered]), 'Book'[month] = vSnapshot)
+    MEASURE 'Book'[Exits] = VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[exited]), 'Book'[month] = vSnapshot)
+EVALUATE
+ROW(
+    "Drawn NZD", [Drawn NZD],
+    "Overdue NZD", [Overdue NZD],
+    "Severe NZD", [Severe NZD],
+    "30+ share", [30+ share],
+    "90+ share", [90+ share],
+    "No baseline", [No baseline],
+    "Net entries", [Net entries],
+    "New entries", [New entries],
+    "Exits", [Exits]
+)

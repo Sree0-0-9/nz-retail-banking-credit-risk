@@ -1,0 +1,146 @@
+{
+  "compatibilityLevel": 1601,
+  "model": {
+    "culture": "en-NZ",
+    "defaultPowerBIDataSourceVersion": "powerBI_V3",
+    "sourceQueryCulture": "en-NZ",
+    "tables": [
+      {
+        "name": "Book",
+        "columns": [
+          {
+            "name": "month",
+            "dataType": "string",
+            "sourceColumn": "month",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "product",
+            "dataType": "string",
+            "sourceColumn": "product",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "region",
+            "dataType": "string",
+            "sourceColumn": "region",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "loans",
+            "dataType": "int64",
+            "sourceColumn": "loans",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "drawn",
+            "dataType": "int64",
+            "sourceColumn": "drawn",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "late",
+            "dataType": "int64",
+            "sourceColumn": "late",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "severe",
+            "dataType": "int64",
+            "sourceColumn": "severe",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "entered",
+            "dataType": "int64",
+            "sourceColumn": "entered",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "exited",
+            "dataType": "int64",
+            "sourceColumn": "exited",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "overdue",
+            "dataType": "int64",
+            "sourceColumn": "overdue",
+            "summarizeBy": "none"
+          },
+          {
+            "name": "unknowns",
+            "dataType": "int64",
+            "sourceColumn": "unknowns",
+            "summarizeBy": "none"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Drawn NZD",
+            "expression": "VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[drawn]), 'Book'[month] = vSnapshot)",
+            "formatString": "\"$\"#,##0;(\"$\"#,##0);\"-\""
+          },
+          {
+            "name": "Overdue NZD",
+            "expression": "VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[late]), 'Book'[month] = vSnapshot)",
+            "formatString": "\"$\"#,##0;(\"$\"#,##0);\"-\""
+          },
+          {
+            "name": "Severe NZD",
+            "expression": "VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[severe]), 'Book'[month] = vSnapshot)",
+            "formatString": "\"$\"#,##0;(\"$\"#,##0);\"-\""
+          },
+          {
+            "name": "30+ share",
+            "expression": "DIVIDE([Overdue NZD], [Drawn NZD])",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "90+ share",
+            "expression": "DIVIDE([Severe NZD], [Drawn NZD])",
+            "formatString": "0.00%;(0.00%);0.00%"
+          },
+          {
+            "name": "No baseline",
+            "expression": "VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[unknowns]), 'Book'[month] = vSnapshot)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Net entries",
+            "expression": "IF([No baseline] = 0, [New entries] - [Exits])",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "New entries",
+            "expression": "VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[entered]), 'Book'[month] = vSnapshot)",
+            "formatString": "#,##0"
+          },
+          {
+            "name": "Exits",
+            "expression": "VAR vSnapshot = MAX('Book'[month]) RETURN CALCULATE(SUM('Book'[exited]), 'Book'[month] = vSnapshot)",
+            "formatString": "#,##0"
+          }
+        ],
+        "partitions": [
+          {
+            "name": "Book",
+            "mode": "import",
+            "source": {
+              "type": "m",
+              "expression": [
+                "let",
+                "    Raw = Binary.Decompress(Binary.FromText(\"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\", BinaryEncoding.Base64), Compression.Deflate),",
+                "    Rows = Csv.Document(Raw, [Delimiter=\",\", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),",
+                "    Headers = Table.PromoteHeaders(Rows, [PromoteAllScalars=true]),",
+                "    Typed = Table.TransformColumnTypes(Headers, {{\"month\", type text}, {\"product\", type text}, {\"region\", type text}, {\"loans\", Int64.Type}, {\"drawn\", Int64.Type}, {\"late\", Int64.Type}, {\"severe\", Int64.Type}, {\"entered\", Int64.Type}, {\"exited\", Int64.Type}, {\"overdue\", Int64.Type}, {\"unknowns\", Int64.Type}}, \"en-NZ\")",
+                "in",
+                "    Typed"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

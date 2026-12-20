@@ -1,0 +1,45 @@
+<!doctype html><html lang="en-NZ"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Arrears watch | Sreenath Suman</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#17314a;font:16px/1.5 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums}main{max-width:1190px;margin:auto;padding:32px}header,nav,.legend,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{border-top:5px solid #17314a;padding-top:12px}small,label,footer{font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase}h1{font:normal clamp(35px,5vw,60px)/1.1 Georgia;margin:23px 0}h2{font:normal 26px Georgia;margin:0 0 12px}select,button{border:1px solid #b5c2c9;border-radius:5px;background:white;padding:9px;font:inherit;color:inherit;cursor:pointer}select{display:block;margin-top:6px;width:100%;font:16px 'Segoe UI'}nav{justify-content:start;align-items:end}label{flex:1;min-width:148px}.cards,.cols{display:grid;grid-template-columns:repeat(4,1fr);margin:24px 0;gap:14px}.cards div,article{background:white;padding:20px;border:1px solid #e1e6e6;border-radius:10px}.cards div:first-child{background:#17314a;color:#fff}.cards strong{display:block;font-size:clamp(24px,3vw,34px)}.cards span,article p{font-size:14px}.cols{grid-template-columns:1.25fr 1fr}.cols article{min-width:0}.legend{font-size:14px}b{color:#a84327}.key{color:#006c6b}svg{width:100%;display:block;margin:16px 0}table{width:100%;text-align:right;border-collapse:collapse;font-size:14px}td,th{padding:12px 4px;border-bottom:1px solid #dde4e6}td:first-child,th:first-child{text-align:left}td i{display:block;height:4px;background:#087978;margin-top:5px}aside{border-left:4px solid #bb562c;padding:10px 18px;background:#fff5e9}footer{font-size:11px;margin-top:22px} @media(max-width:850px){.cols{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}main{padding:17px}}@media(max-width:530px){.cards div,article{padding:12px}td,th{font-size:12px;padding:10px 2px}.cards{gap:8px}.cards span{font-size:12px}small{font-size:10px}}
+</style><main>
+<header><small>Sreenath Suman / Credit risk</small><small>New Zealand &nbsp; / &nbsp; Synthetic portfolio</small></header>
+<h1>Where are arrears rising?</h1>
+<nav><label>Snapshot<select id="month"></select></label><label>Product<select id="product"></select></label><label>Region<select id="region"></select></label><button id="reset">Reset filters</button></nav>
+<div id="cards" class="cards" aria-live="polite"></div>
+<div class="cols"><article><h2>Balance in arrears</h2><div class="legend"><b>30+ days</b><b class="key">90+ days</b><span>Share of drawn balance</span></div>
+<div id="chart"></div><p id="note"></p></article>
+<article><h2>Product comparison</h2><p>All products in the selected region and month.</p><table><thead><tr><th>Product</th><th>Loans</th><th>30+ share</th><th>30+ NZD</th></tr></thead><tbody id="detail"></tbody></table><p>Bars show each product’s share of the overdue dollars, not its arrears rate.</p></article></div>
+<aside id="readout"></aside><footer>30+ includes 90+ days past due. NZD. Fixed cohort.<span>Independent case study / No bank data</span></footer></main>
+<script>
+const data=/*DATA*/, $=id=>document.getElementById(id), months=[...new Set(data.map(d=>d.month))],products=[...new Set(data.map(d=>d.product))];
+const fmt=n=>n.toLocaleString('en-NZ'), cash=n=>'$'+(n<1e6?fmt(n):(n/1e6).toFixed(2)+'m'), pct=n=>n.toFixed(2)+'%',period=m=>new Date(m).toLocaleDateString('en-NZ',{month:'short',timeZone:'UTC'});
+for(const id of ['month','product','region']){
+ const options=[...new Set(data.map(d=>d[id]))]; if(id!=='month')options.unshift('All');
+ for(const v of options)$(id).add(new Option(id==='month'?period(v)+' 2026':v,v));
+ $(id).onchange=draw
+}
+function summary(m,p){
+ const records=data.filter(d=>d.month===m&&(p==='All'||p===d.product)&&($('region').value==='All'||d.region===$('region').value));
+ const total=k=>records.reduce((n,x)=>n+x[k],0);
+ return {m,p,loans:total('loans'),drawn:total('drawn'),late:total('late'),rate:100*total('late')/total('drawn'),high:100*total('severe')/total('drawn'),in:total('entered'),out:total('exited'),over:total('overdue')}
+}
+function draw(){
+ const m=$('month').value,p=$('product').value,k=months.indexOf(m),trend=months.map(x=>summary(x,p)),a=trend[k],prev=trend[k-1];
+ const card=(t,v,d)=>'<div><small>'+t+'</small><strong>'+v+'</strong><span>'+d+'</span></div>';
+ $('cards').innerHTML=card('Drawn balance',cash(a.drawn),fmt(a.loans)+' accounts')+card('30+ days',pct(a.rate),cash(a.late)+' overdue exposure')+card('90+ days',pct(a.high),'Share of book value')+card('Net into 30+',k?(a.in>a.out?'+':'')+(a.in-a.out):'N/A',k?a.in+' entered / '+a.out+' exited':'No prior snapshot');
+ const max=Math.max(2,Math.ceil(Math.max(...trend.map(x=>x.rate))/2)*2),x=i=>49+42*i,y=r=>189-160*r/max;
+ let svg='<svg viewBox="0 0 535 226" role="img" aria-label="Monthly arrears rates for 2026">';
+ for(let n=0;n<=4;n++){const v=n*max/4;svg+='<path stroke="#dde3e2" d="M45 '+y(v)+'H518"/><text font-size="12" fill="#436179" x="39" text-anchor="end" y="'+(y(v)+4)+'">'+v+'%</text>'}
+ svg+='<path stroke="#667d8e" stroke-dasharray="3 3" d="M'+x(k)+' 10V191"/>';
+ for(const [key,color] of [['rate','#b64727'],['high','#007473']]){
+ svg+='<polyline stroke="'+color+'" stroke-width="3" fill="none" points="'+trend.map((d,i)=>x(i)+','+y(d[key])).join(' ')+'"/>';
+ trend.forEach((d,i)=>{svg+='<circle fill="'+color+'" r="'+(i===k?5:3)+'" cx="'+x(i)+'" cy="'+y(d[key])+'"><title>'+period(d.m)+' '+pct(d[key])+'</title></circle>'})}
+ $('chart').innerHTML=svg+months.map((d,i)=>'<text text-anchor="middle" fill="#17314a" x="'+x(i)+'" y="213" font-size="13">'+period(d)+'</text>').join('')+'</svg>';
+ $('note').textContent=period(m)+': '+a.over+' accounts at least 30 days overdue. '+(k?'The 30+ rate changed by '+(a.rate-prev.rate).toFixed(2)+' percentage points since '+period(prev.m)+'.':'January is the first observation.');
+ const mix=products.map(v=>summary(m,v)).sort((a,b)=>b.late-a.late),total=summary(m,'All').late;
+ $('detail').innerHTML=mix.map(d=>'<tr><td>'+d.p+'</td><td>'+fmt(d.loans)+'</td><td>'+pct(d.rate)+'</td><td>'+cash(d.late)+'<i style="width:'+(total?100*d.late/total:0)+'%"></i></td></tr>').join('');
+ const top=mix[0],risk=[...mix].sort((a,b)=>b.rate-a.rate)[0];
+ $('readout').textContent=total?'Across products, '+top.p+' accounts have the largest overdue balance ('+cash(top.late)+'). '+risk.p+' accounts have the highest overdue share ('+pct(risk.rate)+'). Review new entries separately from long standing arrears before assigning follow up.':'No 30+ balances in this region this month.';
+}
+$('reset').onclick=()=>{$('month').value=months.at(-1);$('product').value=$('region').value='All';draw()};$('reset').click()
+</script></html>

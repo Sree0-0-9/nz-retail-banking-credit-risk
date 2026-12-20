@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "ee8b2837223d174c0003",
+  "position": {
+    "x": 650,
+    "y": 370,
+    "z": 3,
+    "width": 610,
+    "height": 330,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Book"
+                    }
+                  },
+                  "Property": "region"
+                }
+              },
+              "queryRef": "Book.region",
+              "nativeQueryRef": "region"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Book"
+                    }
+                  },
+                  "Property": "Drawn NZD"
+                }
+              },
+              "queryRef": "Book.Drawn NZD",
+              "nativeQueryRef": "Drawn NZD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Book"
+                    }
+                  },
+                  "Property": "Overdue NZD"
+                }
+              },
+              "queryRef": "Book.Overdue NZD",
+              "nativeQueryRef": "Overdue NZD"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Book"
+                    }
+                  },
+                  "Property": "30+ share"
+                }
+              },
+              "queryRef": "Book.30+ share",
+              "nativeQueryRef": "30+ share"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
