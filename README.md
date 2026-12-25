@@ -8,7 +8,7 @@ Extract the folder and open **Dashboard.html** in your browser. Select December 
 
 [Download the complete project (ZIP)](https://github.com/Sree0-0-9/nz-retail-banking-credit-risk/archive/refs/heads/main.zip)
 
-The offline example is ready to explore. Power BI definitions were checked against their schemas, but the report has not been tested in Power BI Desktop.
+[Open the standalone Power BI report](PowerBI/Credit_Risk.pbix). The PBIX contains the refreshed synthetic snapshot and the revised Desktop layout.
 
 ## Decision for the collections lead
 
