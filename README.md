@@ -6,6 +6,10 @@
 
 [![Power BI: monthly arrears trends, overdue balances by loan type and regional exposure](screenshots/Credit_Risk.png)](screenshots/Credit_Risk.png?raw=true)
 
+## Data quality checks
+
+All 28,800 loan and month records were unique. January has no previous month, so both prior fields are empty for 2,400 loans. The remaining 26,400 records matched their preceding month.
+
 ## Start here
 
 Extract the folder and open **Dashboard.html** in your browser. Select December and compare mortgages with personal loans. The [SQL](monitor.sql) and [Power BI source](PowerBI/) show how the measures are defined.
